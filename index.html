@@ -131,7 +131,7 @@
     {g:"خ", name:"خاء", word:"خروف", em:"🐑"},
     {g:"د", name:"دال", word:"دب", em:"🐻"},
     {g:"ذ", name:"ذال", word:"ذئب", em:"🐺"},
-    {g:"ر", name:"راء", word:"رمان", em:"🍎"},
+    {g:"ر", name:"راء", word:"راديو", em:"📻"},
     {g:"ز", name:"زاي", word:"زرافة", em:"🦒"},
     {g:"س", name:"سين", word:"سمكة", em:"🐟"},
     {g:"ش", name:"شين", word:"شمس", em:"☀️"},
@@ -219,6 +219,7 @@
   var score = 0;
   var current = null;
   var locked = false;
+  var quizOpen = false;
 
   var elStarBox = document.getElementById("starBox");
   var elScore = document.getElementById("score");
@@ -246,6 +247,7 @@
 
   function nextLetter(){
     locked = false;
+    quizOpen = false;
     if(idx >= deck.length){ deck = shuffle(LETTERS.slice()); idx = 0; }
     current = deck[idx++];
     elGlyph.textContent = current.g;
@@ -328,7 +330,8 @@
   }
 
   elLetterBtn.addEventListener("click", function(){
-    if(!current) return;
+    if(!current || quizOpen) return;
+    quizOpen = true;
     elLetterBtn.classList.remove("tap");
     void elLetterBtn.offsetWidth;
     elLetterBtn.classList.add("tap");
