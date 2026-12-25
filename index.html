@@ -121,40 +121,42 @@
 (function(){
   "use strict";
 
+  // كل حرف معاه رقم ملف الصوت بتاعه في مجلد voices (01.mp3 .. 28.mp3)
   var LETTERS = [
-    {g:"أ", name:"ألف", word:"أسد", em:"🦁"},
-    {g:"ب", name:"باء", word:"بطة", em:"🦆"},
-    {g:"ت", name:"تاء", word:"تفاح", em:"🍎"},
-    {g:"ث", name:"ثاء", word:"ثعلب", em:"🦊"},
-    {g:"ج", name:"جيم", word:"جمل", em:"🐪"},
-    {g:"ح", name:"حاء", word:"حصان", em:"🐴"},
-    {g:"خ", name:"خاء", word:"خروف", em:"🐑"},
-    {g:"د", name:"دال", word:"دب", em:"🐻"},
-    {g:"ذ", name:"ذال", word:"ذئب", em:"🐺"},
-    {g:"ر", name:"راء", word:"راديو", em:"📻"},
-    {g:"ز", name:"زاي", word:"زرافة", em:"🦒"},
-    {g:"س", name:"سين", word:"سمكة", em:"🐟"},
-    {g:"ش", name:"شين", word:"شمس", em:"☀️"},
-    {g:"ص", name:"صاد", word:"صقر", em:"🦅"},
-    {g:"ض", name:"ضاد", word:"ضفدع", em:"🐸"},
-    {g:"ط", name:"طاء", word:"طيارة", em:"✈️"},
-    {g:"ظ", name:"ظاء", word:"ظرف", em:"✉️"},
-    {g:"ع", name:"عين", word:"عين", em:"👁️"},
-    {g:"غ", name:"غين", word:"غزال", em:"🦌"},
-    {g:"ف", name:"فاء", word:"فيل", em:"🐘"},
-    {g:"ق", name:"قاف", word:"قمر", em:"🌙"},
-    {g:"ك", name:"كاف", word:"كلب", em:"🐶"},
-    {g:"ل", name:"لام", word:"ليمون", em:"🍋"},
-    {g:"م", name:"ميم", word:"موز", em:"🍌"},
-    {g:"ن", name:"نون", word:"نجمة", em:"⭐"},
-    {g:"ه", name:"هاء", word:"هدية", em:"🎁"},
-    {g:"و", name:"واو", word:"وردة", em:"🌹"},
-    {g:"ي", name:"ياء", word:"يد", em:"✋"}
+    {n:1,  g:"أ", name:"الألف", word:"أسد",    em:"🦁"},
+    {n:2,  g:"ب", name:"الباء", word:"بطة",    em:"🦆"},
+    {n:3,  g:"ت", name:"التاء", word:"تفاحة",  em:"🍎"},
+    {n:4,  g:"ث", name:"الثاء", word:"ثعلب",   em:"🦊"},
+    {n:5,  g:"ج", name:"الجيم", word:"جمل",    em:"🐪"},
+    {n:6,  g:"ح", name:"الحاء", word:"حصان",   em:"🐴"},
+    {n:7,  g:"خ", name:"الخاء", word:"خروف",   em:"🐑"},
+    {n:8,  g:"د", name:"الدال", word:"ديك",    em:"🐓"},
+    {n:9,  g:"ذ", name:"الذال", word:"ذئب",    em:"🐺"},
+    {n:10, g:"ر", name:"الراء", word:"رمان",   em:"🍎"},
+    {n:11, g:"ز", name:"الزاي", word:"زرافة",  em:"🦒"},
+    {n:12, g:"س", name:"السين", word:"سمكة",   em:"🐟"},
+    {n:13, g:"ش", name:"الشين", word:"شمس",    em:"☀️"},
+    {n:14, g:"ص", name:"الصاد", word:"صقر",    em:"🦅"},
+    {n:15, g:"ض", name:"الضاد", word:"ضفدع",   em:"🐸"},
+    {n:16, g:"ط", name:"الطاء", word:"طيارة",  em:"✈️"},
+    {n:17, g:"ظ", name:"الظاء", word:"ظرف",    em:"✉️"},
+    {n:18, g:"ع", name:"العين", word:"عين",    em:"👁️"},
+    {n:19, g:"غ", name:"الغين", word:"غزال",   em:"🦌"},
+    {n:20, g:"ف", name:"الفاء", word:"فيل",    em:"🐘"},
+    {n:21, g:"ق", name:"القاف", word:"قمر",    em:"🌙"},
+    {n:22, g:"ك", name:"الكاف", word:"كتاب",   em:"📖"},
+    {n:23, g:"ل", name:"اللام", word:"ليمون",  em:"🍋"},
+    {n:24, g:"م", name:"الميم", word:"موز",    em:"🍌"},
+    {n:25, g:"ن", name:"النون", word:"نحلة",   em:"🐝"},
+    {n:26, g:"ه", name:"الهاء", word:"هدهد",   em:"🐦"},
+    {n:27, g:"و", name:"الواو", word:"وردة",   em:"🌹"},
+    {n:28, g:"ي", name:"الياء", word:"يد",     em:"✋"}
   ];
 
   // ---------- sound ----------
   var voices = [];
   var audioCtx = null;
+  var currentAudio = null;
 
   function loadVoices(){
     try{
@@ -164,29 +166,81 @@
   }
   loadVoices();
   try{
-    if("speechSynthesis" in window){
-      window.speechSynthesis.onvoiceschanged = loadVoices;
-    }
+    if("speechSynthesis" in window){ window.speechSynthesis.onvoiceschanged = loadVoices; }
   }catch(e){}
 
+  function arabicVoice(){
+    try{
+      if(!voices.length) loadVoices();
+      for(var i=0;i<voices.length;i++){
+        if(voices[i] && /^ar/i.test(voices[i].lang||"")) return voices[i];
+      }
+    }catch(e){}
+    return null;
+  }
+
+  // خطة بديلة فقط: لو ملف الصوت مش موجود أو فشل تحميله
   function speak(text){
     try{
       if(!("speechSynthesis" in window) || !text) return;
+      var v = arabicVoice();
+      if(!v) return;
       var synth = window.speechSynthesis;
       synth.cancel();
       var u = new SpeechSynthesisUtterance(text);
-      u.lang = "ar-EG";
-      var ar = null, i;
-      if(!voices.length) loadVoices();
-      for(i=0;i<voices.length;i++){
-        if(voices[i] && /^ar/i.test(voices[i].lang||"")){ ar = voices[i]; break; }
-      }
-      if(ar){ u.voice = ar; u.lang = ar.lang; }
-      u.rate = 0.85;
-      u.pitch = 1.15;
-      u.volume = 1;
+      u.voice = v;
+      u.lang = v.lang;
+      u.rate = 0.9;
+      u.pitch = 1.1;
       synth.speak(u);
-    }catch(e){ /* audio must never break the game */ }
+    }catch(e){}
+  }
+
+  function voiceUrl(item){
+    var s = String(item.n);
+    if(s.length < 2) s = "0" + s;
+    return "voices/" + s + ".mp3";
+  }
+
+  function preloadVoice(item){
+    try{
+      var a = new Audio();
+      a.preload = "auto";
+      a.src = voiceUrl(item);
+    }catch(e){}
+  }
+
+  function playVoice(item, onDone){
+    var finished = false;
+    function done(){ if(!finished){ finished = true; if(onDone) onDone(); } }
+    try{
+      if(currentAudio){ try{ currentAudio.pause(); }catch(e){} }
+      var a = new Audio();
+      a.preload = "auto";
+      a.src = voiceUrl(item);
+      a.addEventListener("playing", function(){ document.body.setAttribute("data-voice","file"); });
+      a.addEventListener("ended", done);
+      a.addEventListener("error", function(){
+        document.body.setAttribute("data-voice","fallback");
+        speak(item.name + "، " + item.word);
+        setTimeout(done, 1200);
+      });
+      currentAudio = a;
+      var p = a.play();
+      if(p && p.then){
+        p.then(null, function(){
+          if(document.body.getAttribute("data-voice") !== "file"){
+            document.body.setAttribute("data-voice","fallback");
+            speak(item.name + "، " + item.word);
+          }
+          setTimeout(done, 1200);
+        });
+      }
+    }catch(e){
+      document.body.setAttribute("data-voice","fallback");
+      speak(item.name + "، " + item.word);
+      setTimeout(done, 1200);
+    }
   }
 
   function tone(freqs, dur, type){
@@ -208,7 +262,7 @@
         o.connect(g); g.connect(audioCtx.destination);
         o.start(start); o.stop(start+dur+0.02);
       }
-    }catch(e){ /* ignore */ }
+    }catch(e){}
   }
   function happySound(){ tone([523.25,659.25,783.99,1046.5], 0.16, "triangle"); }
   function softSound(){ tone([392.0,329.63], 0.22, "sine"); }
@@ -256,6 +310,8 @@
     elFeedback.className = "feedback";
     elStageQuiz.classList.add("hidden");
     elStageLetter.classList.remove("hidden");
+    var upNext = deck[idx] || deck[0];
+    if(upNext) preloadVoice(upNext);   // تحميل خفيف للحرف اللي بعده بس
   }
 
   function showQuiz(){
@@ -263,7 +319,7 @@
     var pool = LETTERS.slice();
     shuffle(pool);
     for(var i=0;i<pool.length && opts.length<3;i++){
-      if(pool[i].word !== current.word && pool[i].em !== current.em) opts.push(pool[i]);
+      if(pool[i].em !== current.em) opts.push(pool[i]);
     }
     shuffle(opts);
     elOptions.innerHTML = "";
@@ -313,7 +369,6 @@
       elFeedback.textContent = "برافو! " + current.word + " 🎉";
       elFeedback.className = "feedback";
       happySound();
-      speak("برافو! " + current.word);
       try{
         var r = btn.getBoundingClientRect();
         flyStar(r.left + r.width/2, r.top + 10);
@@ -335,13 +390,16 @@
     elLetterBtn.classList.remove("tap");
     void elLetterBtn.offsetWidth;
     elLetterBtn.classList.add("tap");
-    speak(current.name + "، " + current.word);
-    setTimeout(showQuiz, 900);
+    var shown = false;
+    function showOnce(){ if(shown) return; shown = true; showQuiz(); }
+    playVoice(current, showOnce);
+    setTimeout(showOnce, 6500);   // لو الصوت ما اشتغلش لأي سبب
   });
 
   document.getElementById("resetBtn").addEventListener("click", function(){
     score = 0;
     elScore.textContent = "0";
+    try{ if(currentAudio) currentAudio.pause(); }catch(e){}
     try{ if("speechSynthesis" in window) window.speechSynthesis.cancel(); }catch(e){}
     startDeck();
   });
